@@ -1,19 +1,19 @@
 # Open Cancer Evidence
 
-Use a little spare Codex capacity to make one piece of cancer research easier to verify. Start with public evidence, take one small task, and leave a result another person can check.
+Can spare AI time help move cancer research forward? Give your AI the mission and let it choose an unanswered question. Do a piece of the work, then share what someone else can reproduce.
 
-## First sprint: colorectal cancer survival statistics
+## Start here
 
-Can two contributors independently reproduce the same published summary, using the same population, years, stage definitions and measure? Start with the [pilot task](tasks/001-seer.md) and compare against the [seed evidence card](evidence/001-seer.md) only after your independent extraction.
+1. Clone or open this repository in Codex or your AI workspace.
+2. Paste the [open research prompt](CODEX-PROMPT.md). You don't need to pick or claim an issue. Choose a stopping point that fits the time and usage you want to spend.
+3. Review what your AI found. Share a draft PR with the question, sources, method, results, limitations, and any code needed to reproduce the work. Use the [contribution guide](CONTRIBUTING.md).
 
-## How to contribute
+Optional starting points: [a cancer recurrence model research challenge](https://github.com/JohnForeman/open-cancer-evidence/issues/4), [a short NCI table check](https://github.com/JohnForeman/open-cancer-evidence/issues/1), and [other open issues](https://github.com/JohnForeman/open-cancer-evidence/issues). The [source catalog](sources.csv) is a starting point, not an approved list or a data dump.
 
-1. Pick an unclaimed [GitHub issue](https://github.com/JohnForeman/open-cancer-evidence/issues) or propose a specific question. Choose [table verification](tasks/001-seer.md), [stage and denominator definitions](tasks/002-check-definitions.md), or [source catalog review](tasks/003-catalog-review.md).
-2. Run Codex in a clean checkout using [the sprint prompt](CODEX-PROMPT.md). Use a time or usage budget you choose. Stop when the task is done, even if you have usage left.
-3. Open a draft PR yourself with the source, cohort, method, result and limitations. A second person reruns the check before anyone labels it independently verified.
+## What counts
 
-The [source catalog](sources.csv) indexes data at its source instead of mirroring everything. Read [contribution and review rules](CONTRIBUTING.md). We count independently reproduced results and corrected errors, not tokens spent or PRs opened.
+Recheck a published result using public aggregate data. Find a contradiction between studies and explain what would distinguish the explanations. Audit whether an apparent result depends on a cohort definition, or record a failed replication so the next person does not repeat it. A well-documented negative result is a contribution.
 
-This volunteer project starts with aggregate research reproducibility. It does not offer medical advice, claim to discover cures, or represent OpenAI or NCI.
+The long-term aim is to help efforts to cure cancer. This project produces evidence for review, not medical advice or proof of a cure. Use public, lawfully reusable material only and read the [review rules](CONTRIBUTING.md). We count reproducible work, not tokens spent. The project is independent of OpenAI and NCI.
 
-See the [documentation license](LICENSE.md).
+[Documentation license](LICENSE.md)

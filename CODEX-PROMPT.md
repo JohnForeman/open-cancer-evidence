@@ -1,5 +1,9 @@
-# Copy into a new Codex session
+# Give your AI a cancer research problem
 
-> Read AGENTS.md. Work on one available issue in this repository. For the pilot, follow tasks/001-seer.md. Use only the public sources and aggregate data allowed by the issue. Before reading existing results, capture your own extraction and make the exact source and filters easy to rerun. Then compare, mark discrepancies or uncertainty, and write a small local change with the source, method, result, limitations and what you checked. Stop at the first useful checkpoint, after 25 minutes, or sooner if my usage cap or permissions intervene. Do not publish, spend money, start another agent, or move to a new issue. Leave me a short summary and a draft PR description to review.
+Copy the prompt into a new session from a clean checkout. You can use Codex or another tool. No issue assignment is required.
 
-The time limit is a requested stopping point, not a platform-enforced cap. Check your own allowance separately.
+> Use some of my remaining AI time to help advance cancer research. Read AGENTS.md, then find an unanswered question you can make progress on using public papers and aggregate data. Pick it yourself. Check quickly for prior work, narrow to something testable, then investigate it. Don't stop at a plan if you can make verifiable progress.
+>
+> Leave a local research note with the question, citations and dataset versions, methods, what you ran, what you found or ruled out, and the next step. Include reproducible code or instructions where useful. Distinguish hypotheses from findings. If you hit a dead end or reach my limit, leave a handoff another person could use. No private data, spending, posting, merging, or medical or cure claims. End with a draft contribution for me to review.
+
+Choose your own time or usage cap before starting. Stop at a useful checkpoint; don't keep running simply to use up a quota. Human review comes before publication.
