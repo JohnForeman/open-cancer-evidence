@@ -69,3 +69,49 @@ return out;
 }
 for (const [n,t] of [[5,.5],[9,.5],[9,.6]]) console.log(JSON.stringify(run(n,t)));
 ```
+
+## Preflight: separate slice thickness from slice spacing
+
+The test above models idealized cells, not overlapping CT reconstructions. Before comparing real stacks, test that the volume calculation follows the actual slice-plane geometry. The [DICOM Image Plane Module](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.2.html) distinguishes nominal slice thickness from center-to-center spacing and defines image position, orientation and in-plane pixel spacing.
+
+This additional fictional check uses a constant 20 mm² section across 12 mm of depth (240 mm³). Both stacks declare 3 mm thickness. The slice planes have normal (0.6, 0, 0.8) and arrive in reverse order. The expected steps are known in this fixture; do not infer them from nominal thickness in real data.
+
+| Stack | Position projected on normal | Nominal thickness used as step | Global Z used as step |
+| --- | ---: | ---: | ---: |
+| Four slices, 3 mm center-to-center | 240 mm³ | 240 mm³ | 192 mm³ |
+| Eight slices, 1.5 mm center-to-center | 240 mm³ | 480 mm³ | 192 mm³ |
+
+The wrong thickness answer shows false doubling; the wrong Z answer shows perfect agreement despite a shared 20% underestimate. The check also rejects a missing or duplicate interior slice. For actual data, validate parallel orientation, pixel spacing and grid coverage rather than silently filling an invalid stack. This check uses no scans, masks from patients, or simulated scanner physics.
+
+Save as `phantom-spacing-preflight.js` and run with Node.js:
+
+```js
+const area = 20, thickness = 3, normal = [0.6, 0, 0.8];
+const point = t => [20, 30, 40].map((v, j) => v + t * normal[j]);
+const stack = (n, step) =>
+  Array.from({length: n}, (_, i) => point((i + 0.5) * step)).reverse();
+function volume(points, expectedStep) {
+  const s = points.map(p => p.reduce((a, v, i) => a + v * normal[i], 0))
+    .sort((a, b) => a - b);
+  const d = s.slice(1).map((v, i) => v - s[i]);
+  if (!d.length || d.some(v => Math.abs(v - expectedStep) > 1e-8))
+    throw Error("Missing, duplicate, or nonuniform slice positions");
+  return area * s.length * d[0];
+}
+for (const [n, step] of [[4, 3], [8, 1.5]]) {
+  const p = stack(n, step);
+  const zStep = Math.abs(p[1][2] - p[0][2]);
+  const result = [volume(p, step), area*n*thickness, area*n*zStep];
+  const expected = [240, n === 4 ? 240 : 480, 192];
+  if (result.some((v, i) => Math.abs(v - expected[i]) > 1e-8))
+    throw Error("Unexpected geometry");
+  console.log(result.map(v => v.toFixed(0)).join(", "));
+}
+const p = stack(8, 1.5);
+for (const broken of [p.filter((_, i) => i !== 3), [...p, p[3]]]) {
+  let rejected = false;
+  try { volume(broken, 1.5); } catch { rejected = true; }
+  if (!rejected) throw Error("Invalid stack accepted");
+}
+console.log("missing / duplicate interior slices rejected");
+```
