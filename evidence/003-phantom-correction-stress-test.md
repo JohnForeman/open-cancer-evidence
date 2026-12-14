@@ -115,3 +115,53 @@ for (const broken of [p.filter((_, i) => i !== 3), [...p, p[3]]]) {
 }
 console.log("missing / duplicate interior slices rejected");
 ```
+
+## Equal-volume changes along different axes
+
+This second synthetic control integrates exact ellipse area within each sampled plane to isolate slice-axis sampling. It uses different offsets and a different estimator than the voxel test above; compare rows within this control, not across the two fixtures. All three growth cases have exactly +25% analytic volume. The +20% flag is arbitrary.
+
+| Spacing before → after | In-plane only | Through-plane only | Isotropic | Unchanged | Equal-volume rotation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3 → 1 mm | 4/6 | 3/6 | 4/6 | 0/6 | 0/6 |
+| 1 → 3 mm | 3/6 | 4/6 | 4/6 | 0/6 | 0/6 |
+| 3 → 3 mm | 3/6 | 3/6 | 3/6 | 1/6 | 0/6 |
+
+Raw and corrected flag counts coincide for every pair of conditions in this fixture. At identical spacing the scalar correction cancels exactly in the ratio, so it cannot fix the unchanged-object false flag. The rank reversal across spacing directions shows why a uniformly scaled control alone misses a source of variation. Six deterministic offsets are not independent scans or an error-rate estimate. No CT images, blur, noise or clinical outcomes were modeled. [NIST's synthetic lung data work](https://www.nist.gov/system/files/documents/itl/math/hpcvg/IPC5410-Synthetic.pdf#page=4) already used known-volume ellipsoids with different orientations; novelty is not claimed.
+
+**Archive independence check:** [PHANTOM-FDA Table 3](https://www.cancerimagingarchive.net/collection/phantom-fda/) repeats 71, 282 and 522 µL for the −630 HU 5, 8 and 10 mm spheres in Layouts 1 and 3. This flags possible reuse, not proof. Distinct layouts alone do not establish independent objects or independent reference measurements.
+
+Run this block with Node.js. The output lists raw and corrected flag counts in table-column order.
+
+```js
+const P = [0.08, 0.23, 0.39, 0.54, 0.71, 0.92];
+const base = [4, 4, 2.5], g = Math.cbrt(1.25);
+const variants = [[5,4,2.5], [4,4,3.125], base.map(x=>x*g), base, [2.5,4,4]];
+const truth = ([a,b,c]) => 4*Math.PI*a*b*c/3;
+function estimate([a,b,c], s, p) {
+  let total = 0;
+  for(let k=-Math.ceil(c/s)-1; k<=Math.ceil(c/s)+1; k++) {
+    const z = (k+p)*s;
+    total += s*Math.PI*a*b*Math.max(0,1-(z/c)**2);
+  }
+  return total;
+}
+function calibration(s) {
+  const q = [2.5,4,5].flatMap(r=>P.map(p=>{
+    const x=[r,r,r]; return Math.log(estimate(x,s,p)/truth(x));
+  }));
+  return Math.exp(-q.reduce((a,b)=>a+b,0)/q.length);
+}
+variants.forEach((x,i)=>{
+  if(Math.abs(truth(x)/truth(base)-(i<3?1.25:1))>1e-12) throw Error("truth");
+});
+for(const [from,to,expected] of [[3,1,[4,3,4,0,0]],[1,3,[3,4,4,0,0]],[3,3,null]]) {
+  const out = variants.map(a=>{
+    const raw = P.map((p,i)=>estimate(a,to,P[(i+2)%6])/estimate(base,from,p));
+    const corrected = raw.map(x=>x*calibration(to)/calibration(from));
+    return [raw,corrected].map(q=>q.filter(x=>x>=1.2).length);
+  });
+  if(expected && out.some(([r,c],i)=>r!==expected[i]||c!==expected[i])) throw Error("flag counts");
+  if(from===to && out[3].some(n=>n!==1)) throw Error("same-spacing control");
+  console.log(from,to,JSON.stringify(out));
+}
+```
