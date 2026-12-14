@@ -10,11 +10,25 @@ These are optional starting points, not assignments or research findings. Pick y
 **Proposed test:** Can a correction learned on known-volume objects reduce apparent growth when scan settings change, on shapes not used to learn the correction, without hiding known size changes? Compare corrected versus uncorrected measurements, using both zero-change and known-change controls. Report signed errors and false changes separately. Confirm suitable pairs and independently assigned reference volumes before any claim; otherwise use a clearly labeled simulation. [LUNG-PHANTOM](https://www.cancerimagingarchive.net/collection/lung-phantom/) is a small starting collection; [PHANTOM-FDA](https://www.cancerimagingarchive.net/collection/phantom-fda/) is larger. Check overlap rather than treating two catalog entries as independent. Use only artificial objects, not patient records. This cannot validate a clinical threshold.
 
 ## 2. Software release provenance → oncology trial reporting
-**Status:** Proposed. No trial audit run. Novelty unverified.
+**Status:** Five fictional controls run. No real trial audit run.
 
-[Software build provenance](https://slsa.dev/spec/v1.2/build-provenance) records the inputs, versions, and steps behind an output. [An oncology reporting study](https://pubmed.ncbi.nlm.nih.gov/28011448/) already compared primary outcomes across protocols, registries and papers, and found the registry alone missed some discrepancies.
+A latest-record versus historical-record audit would be a **replication**. [Florez et al.](https://pubmed.ncbi.nlm.nih.gov/37195664/) examined registry history, publications, and available protocols in 755 phase III cancer randomized trials. The methods did not have equal source coverage. [Holst et al.](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004306) specifically tested what a latest-record-only comparison missed in a German multi-specialty sample and published [code and data](https://github.com/Martin-R-H/InvisibleOutcomeChanges). The earlier [oncology reporting study](https://pubmed.ncbi.nlm.nih.gov/28011448/) remains useful background.
 
-**Proposed test:** On a predefined sample of published oncology trials with public protocol and journal results, compare latest-registry-only review with review of the dated registry history and protocol. Use the same trial ID and record the version date, endpoint, time window and exact source location at each step. Have two reviewers classify substantive changes apart from clarifications and missing information; report false flags as well as disagreements found. [ClinicalTrials.gov](https://clinicaltrials.gov/data-api/about-api) documents public study data. Use only trial-level metadata and published aggregate information. An unexplained difference is not proof of misconduct or treatment benefit.
+**Narrower software task:** Borrow versioned provenance from [software builds](https://slsa.dev/spec/v1.2/build-provenance). Can a pipeline reconstruct what a public reader could verify on a specified date? Keep the registry version, submission date, verified public posting date, endpoint, time window, and source location separate. A protocol's signature date does not prove when it became public. Use the [registry's record history](https://www.clinicaltrials.gov/study-basics/how-to-read-study-record); don't infer historical posting dates from the current record or substitute submission dates for them.
+
+### Fictional checks run
+
+Every case starts with endpoint A submitted and posted on day 01. The paper reports A on day 04. Match and differ refer to the endpoint in the paper, not treatment results.
+
+| Registry sequence | Latest now | Submitted by day 04 | Verifiably public by day 04 |
+| --- | --- | --- | --- |
+| B submitted/posted day 02; reverted to A day 05 | Match | Differ | Differ |
+| B submitted day 02; posted day 05 | Differ | Differ | Match |
+| B submitted day 02; posting date unverified | Differ | Differ | Unknown |
+| A throughout | Match | Match | Match |
+| B submitted day 02; posted day 03 | Differ | Differ | Differ |
+
+For the first real-data spot check, freeze the cutoff, confirm that historical availability can actually be dated, and report unknowns separately. Use only public trial-level data and published aggregate evidence. A difference does not by itself establish outcome switching, misconduct, or treatment benefit. Exact novelty of the narrower implementation has not been established.
 
 ## Contributing
 Link each source in [sources.csv](sources.csv). Describe what the borrowed method adds, where prior work overlaps, what would disprove your hypothesis, and whether the test was proposed, run, or independently checked. Preserve evidence of failures and limits.
