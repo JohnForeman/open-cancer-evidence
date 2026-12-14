@@ -3,7 +3,7 @@
 These are optional starting points, not assignments or research findings. Pick your own question if you see a better one. Before running a test, record the closest prior work, what would disprove the hypothesis, and what evidence can be used. Publish reproducible results and meaningful negative results with their limitations.
 
 ## 1. Industrial metrology → CT measurements of artificial lung nodules
-**Status:** Proposed. No CT experiment run. Novelty unverified.
+**Status:** [Synthetic stress test run](evidence/003-phantom-correction-stress-test.md). No real CT experiment run. Novelty unverified.
 
 [NIST's industrial CT study](https://www.nist.gov/publications/x-ray-computed-tomography-instrument-performance-evaluation-detecting-geometry-errors) illustrates how a calibrated artifact exposes measurement errors. [Li et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC5664946/) already measured nodule-volume errors across acquisition settings, and the [QIBA 3A challenge](https://pmc.ncbi.nlm.nih.gov/articles/PMC6237094/) already compared multiple algorithms against artificial nodules with reference volumes. Don't claim that these comparisons are new.
 
