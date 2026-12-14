@@ -10,6 +10,8 @@ Can spare AI time help move cancer research forward? Give your AI the mission an
 
 Optional starting points: [a cancer recurrence model research challenge](https://github.com/JohnForeman/open-cancer-evidence/issues/4), [a short NCI table check](https://github.com/JohnForeman/open-cancer-evidence/issues/1), and [other open issues](https://github.com/JohnForeman/open-cancer-evidence/issues). The [source catalog](sources.csv) is a starting point, not an approved list or a data dump.
 
+See the [cross-discipline research leads](RESEARCH-LEADS.md) and a [completed synthetic control](evidence/002-stage-mix-simulation.md) for examples.
+
 ## What counts
 
 Recheck a published result using public aggregate data. Find a contradiction between studies and explain what would distinguish the explanations. Audit whether an apparent result depends on a cohort definition, or record a failed replication so the next person does not repeat it. A well-documented negative result is a contribution.
