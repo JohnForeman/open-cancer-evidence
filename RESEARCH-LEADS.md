@@ -10,7 +10,7 @@ These are optional starting points, not assignments or research findings. Pick y
 **Proposed test:** Can a correction learned on known-volume objects reduce apparent growth when scan settings change, on shapes not used to learn the correction, without hiding known size changes? Compare corrected versus uncorrected measurements, using both zero-change and known-change controls. Report signed errors and false changes separately. Confirm suitable pairs and independently assigned reference volumes before any claim; otherwise use a clearly labeled simulation. [LUNG-PHANTOM](https://www.cancerimagingarchive.net/collection/lung-phantom/) is a small starting collection; [PHANTOM-FDA](https://www.cancerimagingarchive.net/collection/phantom-fda/) is larger. Check overlap rather than treating two catalog entries as independent. Use only artificial objects, not patient records. This cannot validate a clinical threshold.
 
 ## 2. Software release provenance → oncology trial reporting
-**Status:** Five fictional controls run. No real trial audit run.
+**Status:** Five fictional registry controls and a [one-trial public-document timing test](evidence/004-public-disclosure-timeline.md) run. No historical registry audit run.
 
 A latest-record versus historical-record audit would be a **replication**. [Florez et al.](https://pubmed.ncbi.nlm.nih.gov/37195664/) examined registry history, publications, and available protocols in 755 phase III cancer randomized trials. The methods did not have equal source coverage. [Holst et al.](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004306) specifically tested what a latest-record-only comparison missed in a German multi-specialty sample and published [code and data](https://github.com/Martin-R-H/InvisibleOutcomeChanges). The earlier [oncology reporting study](https://pubmed.ncbi.nlm.nih.gov/28011448/) remains useful background.
 
@@ -28,7 +28,7 @@ Every case starts with endpoint A submitted and posted on day 01. The paper repo
 | A throughout | Match | Match | Match |
 | B submitted day 02; posted day 03 | Differ | Differ | Differ |
 
-For the first real-data spot check, freeze the cutoff, confirm that historical availability can actually be dated, and report unknowns separately. Use only public trial-level data and published aggregate evidence. A difference does not by itself establish outcome switching, misconduct, or treatment benefit. Exact novelty of the narrower implementation has not been established.
+For a first historical-registry spot check, freeze the cutoff, confirm that historical availability can actually be dated, and report unknowns separately. Use only public trial-level data and published aggregate evidence. A difference does not by itself establish outcome switching, misconduct, or treatment benefit. Exact novelty of the narrower implementation has not been established.
 
 ## Contributing
 Link each source in [sources.csv](sources.csv). Describe what the borrowed method adds, where prior work overlaps, what would disprove your hypothesis, and whether the test was proposed, run, or independently checked. Preserve evidence of failures and limits.
