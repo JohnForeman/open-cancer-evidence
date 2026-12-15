@@ -1,0 +1,54 @@
+# A predicted-bias correction failed a physical-phantom check
+
+**Question:** If the same physical sphere is measured under two reconstruction settings, does scaling each observed mean by the inverse predicted bias make the two measurements agree better?
+
+**Result:** No for these published means. Changing from 0.625 to 1.25 mm reconstruction thickness gave a mean absolute apparent change of **0.86% raw vs. 2.73% adjusted** over the three spheres. All three raw changes were negative (−1.24% to −0.52%); all three adjusted changes were positive (+1.84% to +3.92%). Across all three thickness pairs, all nine contrasts worsened: **9.17% raw vs. 19.09% adjusted**. Pairs involving 2.5 mm are stress cases: the paper considers only its two thinner settings relevant to small nodules in this size range.
+
+### What was tested
+
+[Avila et al., 2023, Table 1 and Observed performance methods](https://qims.amegroups.org/article/view/115487/html) supply manufactured reference volumes, simulation-predicted means and observed means for three physical Teflon spheres scanned repeatedly on one scanner. The test uses the published means, not the source images. For each cell, adjusted mean = observed mean × manufactured reference volume ÷ predicted mean. We then compare the later to the earlier mean for each sphere and thickness pair, as a percentage of the earlier mean. The reference volume cancels in this within-sphere ratio; comparing to the manufactured reference is a separate check.
+
+This inversion is **our test rule, not the authors' method or recommendation**. It even uses the known reference when computing an adjusted absolute volume. Mean absolute error against that reference, across the nine cells, was 13.35% raw vs. 23.40% adjusted. Neither that error nor the difference of two means measures repeatability. With ±0.05 mm³ bounds on every printed predicted and observed mean, a conservative lower bound on adjusted change still exceeded the maximum absolute raw change for each pair. This checks rounding sensitivity, not measurement uncertainty.
+
+### Reproduce
+
+Copy the script to `check.cjs` and run `node check.cjs < table1.json`. Build the JSON from Table 1: `reference` contains the three manufactured volumes from the headers, in ascending diameter order; `predicted` and `observed` are each three rows in 0.625, 1.25, 2.5 mm order, with sphere columns in the same diameter order. Enter only the first number of each cell (mean in mm³), not its CV. Indexes in the output are zero-based.
+
+```js
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const {reference, predicted, observed} = JSON.parse(fs.readFileSync(0, "utf8"));
+assert.equal(reference.length, 3);
+assert.equal(predicted.length, 3);
+assert.equal(observed.length, 3);
+for (const row of [reference, ...predicted, ...observed]) {
+  assert.equal(row.length, 3);
+  assert(row.every(x => Number.isFinite(x) && x > 0.05));
+}
+
+const pct = (a, b) => 100 * (b / a - 1);
+const mae = xs => xs.reduce((sum, x) => sum + Math.abs(x), 0) / xs.length;
+const adjusted = observed.map((row, j) =>
+  row.map((x, i) => x * reference[i] / predicted[j][i]));
+const comparisons = [[0, 1], [0, 2], [1, 2]].flatMap(([a, b]) =>
+  reference.map((_, i) => {
+    const raw = pct(observed[a][i], observed[b][i]);
+    const corrected = pct(adjusted[a][i], adjusted[b][i]);
+    const rawLo = (observed[b][i] - 0.05) / (observed[a][i] + 0.05);
+    const rawHi = (observed[b][i] + 0.05) / (observed[a][i] - 0.05);
+    const correctedLo = rawLo * (predicted[a][i] - 0.05) / (predicted[b][i] + 0.05);
+    const roundingRobust = correctedLo - 1 >
+      Math.max(Math.abs(rawLo - 1), Math.abs(rawHi - 1));
+    return {a, b, i, raw, corrected, roundingRobust};
+  }));
+const errors = rows => rows.flatMap(row => row.map((x, i) => pct(reference[i], x)));
+const compare = rows => [mae(rows.map(x => x.raw)), mae(rows.map(x => x.corrected))];
+const round = xs => xs.map(x => x.toFixed(2)).join("/");
+assert.equal(round(compare(comparisons.slice(0, 3))), "0.86/2.73");
+assert.equal(round(compare(comparisons)), "9.17/19.09");
+assert.equal(round([mae(errors(observed)), mae(errors(adjusted))]), "13.35/23.40");
+assert(comparisons.every(x => x.roundingRobust));
+console.table(comparisons);
+```
+
+**Limits:** These are nine contrasts of means from three physical spheres, not nine independent specimens, a scan-level analysis, or a test against real growth. No images were downloaded. This check rejects the naive inverse rule for these data; it does not refute the paper's predictive work or apply to patients. A candidate for [Lead 1](../RESEARCH-LEADS.md#1-industrial-metrology--ct-measurements-of-artificial-lung-nodules) still needs unchanged-object and known-change controls, held-out shapes, and verified reconstruction pairs.
