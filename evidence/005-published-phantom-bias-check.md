@@ -100,3 +100,31 @@ for (const [label, values, expected] of [
   console.log(label, tally);
 }
 ```
+
+### Why we cannot calculate paired agreement from the publication table
+
+[Avila et al., Table 1 and Observed performance methods](https://qims.amegroups.org/article/view/115487/html) give separate means and coefficients of variation for the reconstructions, not the ten linked measurements. For the smallest sphere at 0.625 and 1.25 mm, we built two **synthetic** columns with the printed means and CVs, then reversed only the order of the second column. Every value and both marginal summaries stay fixed. The average paired difference is −0.600 mm³ either way, but its sample standard deviation goes from **0.07866 to 1.20654 mm³**, about 15.3×. These are mathematical counterexamples, not recovered scan measurements or estimates of scanner repeatability.
+
+**Before reporting any scan-level result:** verify the physical object's identity, the acquisition ID, and the reconstruction ID separately, and retain the evidence linking them. Keep same-acquisition reconstruction comparisons separate from repeat-acquisition comparisons. Report unmatched or ambiguous entries instead of pairing by row order or measured volume. The small [TCIA LUNG-PHANTOM](https://www.cancerimagingarchive.net/collection/lung-phantom/) collection has one series and cannot supply a paired reconstruction comparison by itself.
+
+Run this standalone JavaScript with Node.js; it requires no packages or downloads.
+
+```js
+const mean = xs => xs.reduce((s,x) => s+x,0)/xs.length;
+const sd = xs => Math.sqrt(xs.reduce((s,x) => s+(x-mean(xs))**2,0)/(xs.length-1));
+const n = 10;
+const grid = Array.from({length:n}, (_,i) => i-(n-1)/2);
+const z = grid.map(x => x/sd(grid));
+const column = (m,cv) => z.map(x => m + m*cv/100*x);
+const a = column(48.2,1.17), b = column(47.6,1.35), rev = [...b].reverse();
+const delta = ys => ys.map((y,i) => y-a[i]);
+const close = (a,b) => { if (Math.abs(a-b)>1e-9) throw Error(a+" != "+b); };
+for (const [xs,m,cv] of [[a,48.2,1.17],[b,47.6,1.35],[rev,47.6,1.35]]) {
+  close(mean(xs),m);
+  close(100*sd(xs)/m,cv);
+}
+for (const ys of [b,rev]) close(mean(delta(ys)),-0.6);
+close(sd(delta(b)),0.07866);
+close(sd(delta(rev)),1.20654);
+console.log("paired SD (mm³):",sd(delta(b)).toFixed(5),sd(delta(rev)).toFixed(5));
+```
