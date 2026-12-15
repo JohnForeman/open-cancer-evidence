@@ -30,5 +30,10 @@ Every case starts with endpoint A submitted and posted on day 01. The paper repo
 
 For a first historical-registry spot check, freeze the cutoff, confirm that historical availability can actually be dated, and report unknowns separately. Use only public trial-level data and published aggregate evidence. A difference does not by itself establish outcome switching, misconduct, or treatment benefit. Exact novelty of the narrower implementation has not been established.
 
+## 3. Measurement-study grouping → validation of pathology models
+**Status:** [Synthetic split-manifest regression run](evidence/006-specimen-lineage-holdout.md). No real dataset or trained pathology model tested.
+
+Repeated observations of one object are not independent holdouts. [NIST/SEMATECH](https://itl.nist.gov/div898/handbook/mpc/section4/mpc432.htm) gives the measurement-study analogy. In pathology, [Bussola et al.](https://arxiv.org/abs/1909.06539) already showed tile-level data leakage and [Howard et al.](https://www.nature.com/articles/s41467-021-24698-1) studied site signatures. Our fixture keeps the same test rows and checks whether distinct file IDs still hide shared specimen ancestry. It also distinguishes a specimen holdout from an external-site holdout. Missing lineage stays unverified. No novelty or clinical performance claim.
+
 ## Contributing
 Link each source in [sources.csv](sources.csv). Describe what the borrowed method adds, where prior work overlaps, what would disprove your hypothesis, and whether the test was proposed, run, or independently checked. Preserve evidence of failures and limits.
