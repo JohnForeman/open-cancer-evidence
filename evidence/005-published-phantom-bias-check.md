@@ -128,3 +128,31 @@ close(sd(delta(b)),0.07866);
 close(sd(delta(rev)),1.20654);
 console.log("paired SD (mm³):",sd(delta(b)).toFixed(5),sd(delta(rev)).toFixed(5));
 ```
+
+
+### Public archive metadata pilot: one study, 30 series, no verified pairs
+
+On December 15, 2026, the [NCI Imaging Data Commons REST API](https://api.imaging.datacommons.cancer.gov/v3/docs) reported IDC v25, index data 25.1.1 and API 3.0.0b8. Its PHANTOM-FDA collection endpoint reported 76 studies and 4,433 series. In one illustrative study with 30 series, the metadata-only query below found:
+
+| Nominal thickness (mm) | Slice-center spacing (mm) | Kernel | Series | Catalog size per series (MB) |
+| ---: | ---: | --- | ---: | ---: |
+| 2.0 | 1.0 | C | 10 | 159.98 |
+| 3.0 | 1.5 | C | 10 | 106.48 |
+| 5.0 | 2.5 | C | 10 | 63.67 |
+
+All 30 series were flagged as regularly spaced by the catalog. Nominal thickness is twice the cataloged slice-center spacing in this study; that is a metadata observation, not a volume calculation. The 2 mm and 3 mm series would total about 266.46 MB for one of each **if** the common exposure can be verified. Ten rows at each setting do not identify ten paired exposures, and these settings are not the paper's 0.625/1.25 mm pair. The three queried schemas do not expose an original exposure identifier. Check the original collection's acquisition records or suitable instance-level metadata for a verifiable key before selecting a pair. No image pixels were downloaded or measurements made.
+
+To reproduce, send the following SQL as the `sql` field of a JSON body to `POST https://api.imaging.datacommons.cancer.gov/v3/sql`. Set `params` to `["phantom_fda", "1.2.840.113704.1.111.1664.1186756141.2"]`. Verify the [catalog version](https://api.imaging.datacommons.cancer.gov/v3/version) when rerunning.
+
+```sql
+SELECT c.SliceThickness, c.ConvolutionKernel, g.slice_spacing_mm,
+       g.regularly_spaced_3d_volume, COUNT(*) AS n_series,
+       ROUND(MIN(i.series_size_MB), 2) AS min_mb,
+       ROUND(MAX(i.series_size_MB), 2) AS max_mb
+FROM index i
+LEFT JOIN ct_index c USING (SeriesInstanceUID)
+LEFT JOIN volume_geometry_index g USING (SeriesInstanceUID)
+WHERE i.collection_id = ? AND i.StudyInstanceUID = ?
+GROUP BY ALL
+ORDER BY c.SliceThickness, c.ConvolutionKernel
+```
