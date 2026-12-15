@@ -52,3 +52,51 @@ console.table(comparisons);
 ```
 
 **Limits:** These are nine contrasts of means from three physical spheres, not nine independent specimens, a scan-level analysis, or a test against real growth. No images were downloaded. This check rejects the naive inverse rule for these data; it does not refute the paper's predictive work or apply to patients. A candidate for [Lead 1](../RESEARCH-LEADS.md#1-industrial-metrology--ct-measurements-of-artificial-lung-nodules) still needs unchanged-object and known-change controls, held-out shapes, and verified reconstruction pairs.
+
+### Supplemental check: swapping the comparison order
+
+Using the same nine contrasts, we applied an **illustrative** flag: absolute change greater than 30% of the first value. The flag counts reverse the apparent verdict when the same inputs are swapped:
+
+| Rule | Raw flags | Adjusted flags |
+| --- | ---: | ---: |
+| First value is the thinner reconstruction | 0/9 | 2/9 |
+| First value is the thicker reconstruction | 1/9 | 0/9 |
+| Unordered: larger value is more than 1.30 times the smaller | 1/9 | 2/9 |
+
+No 0.625↔1.25 mm contrast flagged in either direction under either rule. The flags come from stress comparisons involving 2.5 mm. Bounds of ±0.05 mm³ on the printed means did not cross a decision boundary. This does not change the magnitude result above.
+
+The unordered rule defines a different band: for second ÷ first it flags below 1/1.30 or above 1.30. It is a useful swap-invariance check for **disagreement**, not a substitute for signed change when there is a real chronological baseline. Neither rule here is a clinical threshold or a false-positive rate.
+
+Append this block to the script above and rerun with the same input:
+```js
+const fold = (a, b) => Math.max(a, b) / Math.min(a, b) > 1.30;
+const ordered = (a, b) => Math.abs(b / a - 1) > 0.30;
+assert(!fold(100, 100) && !ordered(100, 100));
+assert(fold(80, 110) && fold(110, 80));
+assert(ordered(80, 110) && !ordered(110, 80));
+
+for (const [label, values, expected] of [
+  ["raw", observed, [0, 1, 1]],
+  ["adjusted", adjusted, [2, 0, 2]],
+]) {
+  const tally = [0, 0, 0];
+  for (const {a, b, i} of comparisons) {
+    const x = values[a][i], y = values[b][i];
+    const f = fold(x, y);
+    assert.equal(f, fold(y, x));
+    if (a === 0 && b === 1) assert(!ordered(x, y) && !ordered(y, x) && !f);
+    [ordered(x, y), ordered(y, x), f].forEach((flag, j) => { tally[j] += +flag; });
+
+    let low = (observed[b][i] - 0.05) / (observed[a][i] + 0.05);
+    let high = (observed[b][i] + 0.05) / (observed[a][i] - 0.05);
+    if (label === "adjusted") {
+      low *= (predicted[a][i] - 0.05) / (predicted[b][i] + 0.05);
+      high *= (predicted[a][i] + 0.05) / (predicted[b][i] - 0.05);
+    }
+    for (const boundary of [0.70, 1 / 1.30, 1.30, 1 / 0.70])
+      assert(high < boundary || low > boundary);
+  }
+  assert.equal(tally.join(","), expected.join(","));
+  console.log(label, tally);
+}
+```
